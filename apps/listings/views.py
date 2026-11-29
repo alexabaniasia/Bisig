@@ -44,7 +44,7 @@ def listing_list(request):
     selected_category = int(category_param) if category_param.isdigit() else None
 
     listings = filter_listings(
-        listings_with_category_and_user(),
+        listings_with_category_and_user().select_related("user__userprofile"),
         q=q, listing_type=listing_type, category_id=selected_category, sort=sort,
     )
 
@@ -89,7 +89,7 @@ def listing_list(request):
 
 def listing_detail(request, pk):
     listing = get_object_or_404(
-        Listing.objects.select_related("category", "user"), pk=pk
+        Listing.objects.select_related("category", "user", "user__userprofile"), pk=pk
     )
     is_owner = listing.user_id == request.user.id
 
@@ -100,7 +100,8 @@ def listing_detail(request, pk):
     if request.user.is_authenticated:
         if is_owner:
             applications = list(
-                listing.applications.select_related("applicant").order_by("-date_applied")
+                listing.applications.select_related("applicant", "applicant__userprofile")
+                .order_by("-date_applied")
             )
             reviewed_ids = set(
                 Review.objects.filter(reviewer=request.user, application__in=applications)
@@ -189,7 +190,7 @@ def listing_set_status(request, pk):
 @login_required
 def listing_create(request):
     if request.method == "POST":
-        form = ListingForm(request.POST)
+        form = ListingForm(request.POST, request.FILES)
         if form.is_valid():
             listing = form.save(commit=False)
             listing.user = request.user
@@ -206,7 +207,7 @@ def listing_edit(request, pk):
     # Non-owners get a 404
     listing = get_object_or_404(Listing, pk=pk, user=request.user)
     if request.method == "POST":
-        form = ListingForm(request.POST, instance=listing)
+        form = ListingForm(request.POST, request.FILES, instance=listing)
         if form.is_valid():
             form.save()
             messages.success(request, "Listing updated.")
@@ -220,6 +221,8 @@ def listing_edit(request, pk):
 @require_POST
 def listing_delete(request, pk):
     listing = get_object_or_404(Listing, pk=pk, user=request.user)
+    if listing.image:
+        listing.image.delete(save=False)
     listing.delete()
     messages.success(request, "Listing deleted.")
     return redirect("listings:my_activity")
@@ -249,7 +252,7 @@ def my_activity(request):
 
 def needs_help(request):
     return render(request, "listings/needs_help.html", {
-        "listings": requests_needing_help(),
+        "listings": requests_needing_help().select_related("user__userprofile"),
     })
 
 

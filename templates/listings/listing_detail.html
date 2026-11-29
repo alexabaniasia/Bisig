@@ -17,8 +17,11 @@
         {% include 'partials/messages.html' %}
 
         <article class="card detail-card">
+            {% if listing.image %}
+                <img src="{{ listing.image.url }}" alt="Photo for {{ listing.title }}" class="detail-photo">
+            {% endif %}
             <div class="listing-top">
-                <span class="avatar-sm">{{ listing.user.username|first|upper }}</span>
+                {% include 'partials/avatar.html' with person=listing.user %}
                 <div class="who">
                     <strong>
                         {% if user.is_authenticated %}
@@ -93,7 +96,7 @@
             <h2>Responses ({{ applications|length }})</h2>
             {% for application in applications %}
                 <div class="response-row">
-                    <span class="avatar-sm">{{ application.applicant.username|first|upper }}</span>
+                    {% include 'partials/avatar.html' with person=application.applicant %}
                     <div class="who">
                         <strong><a href="{% url 'user_profile:public_profile' application.applicant.username %}">{{ application.applicant.username }}</a>{% if application.applicant.is_verified %} <span class="verified" title="Verified neighbor">✓</span>{% endif %}</strong>
                         <small>{% if application.applicant.barangay %}{{ application.applicant.barangay }} · {% endif %}{{ application.date_applied|timesince }} ago</small>

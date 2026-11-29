@@ -62,8 +62,11 @@
                 {% for listing in listings %}
                     {% cycle 'cat-1' 'cat-2' 'cat-3' 'cat-4' 'cat-5' as cat_class silent %}
                     <article class="card listing-card">
+                        {% if listing.image %}
+                            <img src="{{ listing.image.url }}" alt="Photo for {{ listing.title }}" class="listing-thumb" loading="lazy">
+                        {% endif %}
                         <div class="listing-top">
-                            <span class="avatar-sm">{{ listing.user.username|first|upper }}</span>
+                            {% include 'partials/avatar.html' with person=listing.user %}
                             <div class="who">
                                 <strong>{{ listing.user.username }}{% if listing.user.is_verified %} <span class="verified" title="Verified neighbor">✓</span>{% endif %}</strong>
                                 <small>{{ listing.date_posted|timesince }} ago</small>

@@ -181,3 +181,39 @@
 .error-card h1 { font-size: 26px; margin-bottom: 10px; }
 .error-card p { color: var(--ink-soft); margin-bottom: 24px; }
 .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ---------- Photos ---------- */
+.avatar-img { display: block; object-fit: cover; background: none; }
+
+.listing-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.detail-photo {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.photo-field { margin-bottom: 18px; }
+.photo-field > label:first-child { display: block; margin-bottom: 6px; }
+.photo-current {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 8px 0;
+}
+.photo-current[hidden] { display: none; }
+.photo-remove { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: 14px; font-weight: 500; }
+.photo-remove input { width: auto; }
+.photo-field .help-text { margin: 6px 0 0; }
+
+.field-error { margin: 6px 0 0; font-size: 13px; color: var(--danger); }

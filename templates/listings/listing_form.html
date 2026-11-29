@@ -7,6 +7,7 @@
     <title>{% if listing %}Edit listing{% else %}Post a listing{% endif %} · Bisig</title>
     <link rel="stylesheet" href="{% static 'css/common/common.css' %}">
     <link rel="stylesheet" href="{% static 'css/listings/listing_form.css' %}">
+    <link rel="stylesheet" href="{% static 'css/common/extras.css' %}">
 </head>
 <body{% if dark_mode %} class="dark-mode"{% endif %}>
     {% include 'partials/topbar.html' with active='browse' %}
@@ -18,14 +19,51 @@
             <p>Offer a skill, or ask your neighbors for help with something.</p>
         </div>
 
-        <form method="post" class="stack card form-card">
+        <form method="post" enctype="multipart/form-data" class="stack card form-card">
             {% csrf_token %}
-            {{ form.as_p }}
+
+            {% for field in form %}
+                {% if field.name == 'image' %}
+                    <div class="photo-field">
+                        <label for="id_image">Photo <span class="optional">(optional)</span></label>
+                        {% if listing and listing.image %}
+                            <img src="{{ listing.image.url }}" alt="Current photo" class="photo-current">
+                            <label class="photo-remove" for="image-clear_id">
+                                <input type="checkbox" name="image-clear" id="image-clear_id"> Remove current photo
+                            </label>
+                        {% endif %}
+                        <img id="photo-preview" class="photo-current" alt="Preview of the selected photo" hidden>
+                        <input type="file" name="image" id="id_image" accept="image/*">
+                        <p class="help-text">JPG or PNG, up to 5 MB. A clear photo helps neighbors trust your listing.</p>
+                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                {% else %}
+                    <p>
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </p>
+                {% endif %}
+            {% endfor %}
+
             <button type="submit" class="btn btn-primary btn-block">{% if listing %}Save changes{% else %}Post listing{% endif %}</button>
         </form>
-
     </main>
 
     {% include 'partials/footer.html' %}
+
+    <script>
+        // Show a preview of the chosen photo before uploading
+        document.getElementById('id_image').addEventListener('change', function () {
+            var preview = document.getElementById('photo-preview');
+            var file = this.files && this.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.hidden = false;
+            } else {
+                preview.hidden = true;
+            }
+        });
+    </script>
 </body>
 </html>

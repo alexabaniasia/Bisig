@@ -1,13 +1,23 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import UploadedFile
 
 from .models import UserProfile
+
+MAX_IMAGE_MB = 5
 
 
 class UserProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ['bio', 'profile_image']
+
+    def clean_profile_image(self):
+        image = self.cleaned_data.get('profile_image')
+        # Only check new uploads (image is False when "remove photo" is ticked)
+        if isinstance(image, UploadedFile) and image.size > MAX_IMAGE_MB * 1024 * 1024:
+            raise forms.ValidationError(f'Please choose a photo smaller than {MAX_IMAGE_MB} MB.')
+        return image
 
 
 class UserDetailsForm(forms.ModelForm):
