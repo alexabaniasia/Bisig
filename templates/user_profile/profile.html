@@ -21,90 +21,103 @@
             <p>This is how your neighbors see you on Bisig.</p>
         </div>
 
-        <form method="post" enctype="multipart/form-data" class="stack card profile-card">
-            {% csrf_token %}
+        <div class="card profile-card">
 
-            {% if form.non_field_errors %}
-                <div class="error-banner">{{ form.non_field_errors.0 }}</div>
-            {% endif %}
+            <!-- Photo: uploads as soon as you choose a file -->
+            <form method="post" enctype="multipart/form-data" class="photo-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="photo">
 
-            <div class="profile-head">
-                <div class="avatar-frame">
-                    {% if profile.profile_image %}
-                        <img src="{{ profile.profile_image.url }}" alt="{{ request.user.username }}'s profile picture" class="avatar">
-                    {% else %}
-                        <div class="avatar-placeholder">{{ request.user.username|first|upper }}</div>
-                    {% endif %}
-                    <label for="id_profile_image" class="avatar-edit-btn" title="Change photo">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
-                    </label>
-                </div>
-
-                <div class="profile-head-info">
-                    <p class="name">{{ request.user.full_name|default:request.user.username }}</p>
-                    <p class="handle">@{{ request.user.username }} · Member since {{ request.user.date_joined|date:"M Y" }}</p>
-                    <div class="avatar-actions">
-                        <label for="id_profile_image" class="btn btn-outline btn-sm">Upload new</label>
+                <div class="profile-head">
+                    <div class="avatar-frame">
                         {% if profile.profile_image %}
-                            <label for="profile_image-clear_id" class="btn btn-outline btn-sm btn-danger-outline">Remove photo</label>
+                            <img src="{{ profile.profile_image.url }}" alt="{{ request.user.username }}'s profile picture" class="avatar">
+                        {% else %}
+                            <div class="avatar-placeholder">{{ request.user.username|first|upper }}</div>
                         {% endif %}
-                        <a href="{% url 'user_profile:public_profile' request.user.username %}" class="btn btn-outline btn-sm">View public profile</a>
+                        <label for="id_profile_image" class="avatar-edit-btn" title="Change photo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </label>
                     </div>
-                    {% if form.profile_image.errors %}
-                        <p class="field-error">{{ form.profile_image.errors.0 }}</p>
-                    {% endif %}
+
+                    <div class="profile-head-info">
+                        <p class="name">{{ request.user.full_name|default:request.user.username }}</p>
+                        <p class="handle">@{{ request.user.username }} · Member since {{ request.user.date_joined|date:"M Y" }}</p>
+                        <div class="avatar-actions">
+                            <label for="id_profile_image" class="btn btn-outline btn-sm">Upload new photo</label>
+                            {% if profile.profile_image %}
+                                <button type="submit" name="remove_photo" value="1" class="btn btn-outline btn-sm btn-danger-outline">Remove photo</button>
+                            {% endif %}
+                            <a href="{% url 'user_profile:public_profile' request.user.username %}" class="btn btn-outline btn-sm">View public profile</a>
+                        </div>
+                        {% if photo_form.profile_image.errors %}
+                            <p class="field-error">{{ photo_form.profile_image.errors.0 }}</p>
+                        {% endif %}
+                        <p class="help-text photo-hint">JPG or PNG, up to 5 MB. It saves as soon as you pick a file.</p>
+                    </div>
+
+                    <div class="visually-hidden-field">
+                        <input type="file" name="profile_image" id="id_profile_image" accept="image/*" onchange="this.form.submit()">
+                    </div>
                 </div>
+            </form>
 
-                <div class="visually-hidden-field">{{ form.profile_image }}</div>
-            </div>
+            <!-- Personal details and bio -->
+            <form method="post" class="stack details-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="details">
 
-            <p class="section-label">Personal details</p>
+                {% if details_form.errors or form.errors %}
+                    <div class="error-banner">Please fix the highlighted fields below, then save again.</div>
+                {% endif %}
 
-            <div class="field-grid">
+                <p class="section-label">Personal details</p>
+
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="{{ details_form.full_name.id_for_label }}">Full name</label>
+                        {{ details_form.full_name }}
+                        {% if details_form.full_name.errors %}<p class="field-error">{{ details_form.full_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ details_form.barangay.id_for_label }}">Barangay</label>
+                        {{ details_form.barangay }}
+                        {% if details_form.barangay.errors %}<p class="field-error">{{ details_form.barangay.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ details_form.contact_number.id_for_label }}">Contact number</label>
+                        {{ details_form.contact_number }}
+                        {% if details_form.contact_number.errors %}<p class="field-error">{{ details_form.contact_number.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ details_form.email.id_for_label }}">Email</label>
+                        {{ details_form.email }}
+                        {% if details_form.email.errors %}<p class="field-error">{{ details_form.email.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ details_form.age.id_for_label }}">Age</label>
+                        {{ details_form.age }}
+                        {% if details_form.age.errors %}<p class="field-error">{{ details_form.age.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ details_form.address.id_for_label }}">Address</label>
+                        {{ details_form.address }}
+                        {% if details_form.address.errors %}<p class="field-error">{{ details_form.address.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+                <p class="help-text">Your contact number is only shown on your public profile if you turn that on in <a href="{% url 'user_settings:settings' %}">Settings</a>.</p>
+
+                <p class="section-label">About you</p>
+
                 <div class="field">
-                    <label for="{{ details_form.full_name.id_for_label }}">Full name</label>
-                    {{ details_form.full_name }}
-                    {% if details_form.full_name.errors %}<p class="field-error">{{ details_form.full_name.errors.0 }}</p>{% endif %}
+                    <label for="id_bio">Bio</label>
+                    {{ form.bio }}
+                    {% if form.bio.errors %}<p class="field-error">{{ form.bio.errors.0 }}</p>{% endif %}
                 </div>
-                <div class="field">
-                    <label for="{{ details_form.barangay.id_for_label }}">Barangay</label>
-                    {{ details_form.barangay }}
-                    {% if details_form.barangay.errors %}<p class="field-error">{{ details_form.barangay.errors.0 }}</p>{% endif %}
-                </div>
-                <div class="field">
-                    <label for="{{ details_form.contact_number.id_for_label }}">Contact number</label>
-                    {{ details_form.contact_number }}
-                    {% if details_form.contact_number.errors %}<p class="field-error">{{ details_form.contact_number.errors.0 }}</p>{% endif %}
-                </div>
-                <div class="field">
-                    <label for="{{ details_form.email.id_for_label }}">Email</label>
-                    {{ details_form.email }}
-                    {% if details_form.email.errors %}<p class="field-error">{{ details_form.email.errors.0 }}</p>{% endif %}
-                </div>
-                <div class="field">
-                    <label for="{{ details_form.age.id_for_label }}">Age</label>
-                    {{ details_form.age }}
-                    {% if details_form.age.errors %}<p class="field-error">{{ details_form.age.errors.0 }}</p>{% endif %}
-                </div>
-                <div class="field">
-                    <label for="{{ details_form.address.id_for_label }}">Address</label>
-                    {{ details_form.address }}
-                    {% if details_form.address.errors %}<p class="field-error">{{ details_form.address.errors.0 }}</p>{% endif %}
-                </div>
-            </div>
-            <p class="help-text">Your contact number is only shown on your public profile if you turn that on in <a href="{% url 'user_settings:settings' %}">Settings</a>.</p>
 
-            <p class="section-label">About you</p>
-
-            <div class="field">
-                <label for="id_bio">Bio</label>
-                {{ form.bio }}
-                {% if form.bio.errors %}<p class="field-error">{{ form.bio.errors.0 }}</p>{% endif %}
-            </div>
-
-            <button type="submit" class="btn btn-primary">Save changes</button>
-        </form>
-
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </form>
+        </div>
     </main>
 
     {% include 'partials/footer.html' %}

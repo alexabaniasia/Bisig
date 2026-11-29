@@ -7,17 +7,26 @@ from .models import UserProfile
 MAX_IMAGE_MB = 5
 
 
-class UserProfileForm(forms.ModelForm):
+class UserPhotoForm(forms.ModelForm):
+    """Uploads (or keeps) the profile picture. Saved on its own, separate from the details form."""
+
     class Meta:
         model = UserProfile
-        fields = ['bio', 'profile_image']
+        fields = ['profile_image']
 
     def clean_profile_image(self):
         image = self.cleaned_data.get('profile_image')
-        # Only check new uploads (image is False when "remove photo" is ticked)
         if isinstance(image, UploadedFile) and image.size > MAX_IMAGE_MB * 1024 * 1024:
             raise forms.ValidationError(f'Please choose a photo smaller than {MAX_IMAGE_MB} MB.')
         return image
+
+
+class UserProfileForm(forms.ModelForm):
+    """The bio only."""
+
+    class Meta:
+        model = UserProfile
+        fields = ['bio']
 
 
 class UserDetailsForm(forms.ModelForm):
