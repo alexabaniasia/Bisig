@@ -1,7 +1,24 @@
 {% if messages %}
-    <div class="flash-stack">
+    <div class="toast-stack" role="status" aria-live="polite">
         {% for message in messages %}
-            <div class="flash flash-{{ message.tags }}" role="status">{{ message }}</div>
+            <div class="toast toast-{{ message.tags }}">
+                <span class="toast-text">{{ message }}</span>
+                <button type="button" class="toast-close" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
+            </div>
         {% endfor %}
     </div>
+    <script>
+        (function () {
+            document.querySelectorAll('.toast').forEach(function (toast) {
+                var timer = setTimeout(hide, 4500);
+                function hide() {
+                    toast.classList.add('is-hiding');
+                    setTimeout(function () { toast.remove(); }, 300);
+                }
+                // Keep it on screen while the mouse is over it
+                toast.addEventListener('mouseenter', function () { clearTimeout(timer); });
+                toast.addEventListener('mouseleave', function () { timer = setTimeout(hide, 2000); });
+            });
+        })();
+    </script>
 {% endif %}
