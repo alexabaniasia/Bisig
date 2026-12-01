@@ -252,3 +252,17 @@
 @media (max-width: 600px) {
     .toast-stack { top: 72px; right: 12px; left: 12px; width: auto; }
 }
+/* Dark mode: keep the pastel pills readable and consistent */
+body.dark-mode {
+    --danger: #FF8A75;
+    --danger-soft: #3A1A15;
+}
+body.dark-mode .cat-3 { background: #0F3B42; color: #7FD6DF; }
+body.dark-mode .cat-4 { background: #25235A; color: #B4B1FF; }
+body.dark-mode .cat-5 { background: #1D2B45; color: #AFC0DD; }
+body.dark-mode .status-pending { background: #3D2F0B; color: #F2C75C; }
+body.dark-mode .type-offer { border-color: #1F6B4C; }
+body.dark-mode .type-request { border-color: #2B4F96; }
+
+/* Hint under the profile photo buttons */
+.photo-hint { margin: 12px 0 0; }

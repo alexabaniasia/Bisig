@@ -22,7 +22,7 @@
                     {% if profile and profile.profile_image %}
                         <img src="{{ profile.profile_image.url }}" alt="{{ member.username }}'s profile picture" class="avatar">
                     {% else %}
-                        <div class="avatar-placeholder">{{ member.username|first|upper }}</div>
+                        <div class="avatar-placeholder">{{ member.full_name|default:member.username|first|upper }}</div>
                     {% endif %}
                 </div>
 
