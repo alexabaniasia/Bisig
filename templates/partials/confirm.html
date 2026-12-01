@@ -1,0 +1,59 @@
+<div class="confirm-overlay" id="confirm-overlay" hidden>
+    <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <div class="confirm-icon" aria-hidden="true">!</div>
+        <h2 id="confirm-title">Are you sure?</h2>
+        <p id="confirm-text"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-outline" id="confirm-cancel">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirm-ok">Confirm</button>
+        </div>
+    </div>
+</div>
+<script>
+    // Any <form data-confirm="..."> now asks with this dialog instead of the browser's popup.
+    (function () {
+        var overlay = document.getElementById('confirm-overlay');
+        if (!overlay) return;
+        var title = document.getElementById('confirm-title');
+        var text = document.getElementById('confirm-text');
+        var okBtn = document.getElementById('confirm-ok');
+        var cancelBtn = document.getElementById('confirm-cancel');
+        var pendingForm = null;
+        var lastFocus = null;
+
+        function close() {
+            overlay.hidden = true;
+            document.body.classList.remove('modal-open');
+            pendingForm = null;
+            if (lastFocus) lastFocus.focus();
+        }
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            var message = form.getAttribute('data-confirm');
+            if (!message) return;
+            event.preventDefault();
+            pendingForm = form;
+            lastFocus = document.activeElement;
+            title.textContent = form.getAttribute('data-confirm-title') || 'Are you sure?';
+            text.textContent = message;
+            okBtn.textContent = form.getAttribute('data-confirm-button') || 'Confirm';
+            overlay.hidden = false;
+            document.body.classList.add('modal-open');
+            cancelBtn.focus();
+        });
+
+        okBtn.addEventListener('click', function () {
+            var form = pendingForm;
+            close();
+            if (form) form.submit();
+        });
+        cancelBtn.addEventListener('click', close);
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay) close();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !overlay.hidden) close();
+        });
+    })();
+</script>
